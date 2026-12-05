@@ -736,6 +736,24 @@ class MainPresenterTest {
     }
 
     @Test
+    void aKeptServerIsInThePlacesBarAndItsButtonListsItsShares() {
+        NetworkAddress saved = NAS.withLogin("", "ralf");
+        when(networkRepository.load()).thenReturn(new NetworkRepository.Data(
+                List.of(new SavedLocation("", saved, true, true, false)), List.of()));
+        when(network.shares(any(), any())).thenReturn(List.of("Public", "ralf"));
+        presenter.start(List.of());
+        Place server = view.placesBar.stream().filter(p -> p.kind() == Place.Kind.SERVER).findFirst().orElseThrow();
+        assertEquals("mycloudex2ultra", server.name().toLowerCase(java.util.Locale.ROOT));
+        assertFalse(presenter.sharesRead(server));
+        presenter.placeChosen(server);
+        assertTrue(presenter.sharesRead(server));
+        assertEquals(List.of(server), view.placeMenus);
+        assertEquals(List.of("Public", "ralf"), presenter.sharesOf(server).stream().map(Place::name).toList());
+        // The shares were not kept on their own, so they stay in the server's menu, not in the bar.
+        assertTrue(view.placesBar.stream().noneMatch(p -> p.kind() == Place.Kind.SHARE));
+    }
+
+    @Test
     void aDriveChosenInThePlacesBarOpensInThatPanel() throws IOException {
         Path mount = Files.createDirectories(dir.resolve("media/STICK"));
         when(drives.drives()).thenReturn(List.of(STICK));
@@ -899,6 +917,7 @@ class MainPresenterTest {
         final Map<Path, List<Path>> folders = new HashMap<>();
         List<Place> places = List.of();
         List<Place> placesBar = List.of();
+        final List<Place> placeMenus = new ArrayList<>();
         ClipboardFiles clipboard;
         String clipboardText;
         ViewMode viewMode;
@@ -1035,6 +1054,11 @@ class MainPresenterTest {
         final Deque<LoginChoice> logins = new ArrayDeque<>();
         final List<LoginRequest> loginRequests = new ArrayList<>();
         ConnectChoice connectChoice;
+
+        @Override
+        public void showPlaceMenu(Place place) {
+            placeMenus.add(place);
+        }
 
         @Override
         public void showPlaces(Path parent, List<Place> list, boolean complete) {

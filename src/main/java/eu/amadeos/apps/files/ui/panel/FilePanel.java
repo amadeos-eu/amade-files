@@ -272,6 +272,11 @@ public final class FilePanel extends JPanel {
         placesBar.setPlaces(places);
     }
 
+    /** The menu of a place, below its button in the places bar. */
+    public void showPlaceMenu(Place place) {
+        placesBar.showMenu(place);
+    }
+
     /** The path bar with the Back, Forward, Up and Home buttons in front of it. */
     public JComponent pathBar() {
         return pathRow;

@@ -9,7 +9,7 @@ import java.awt.*;
 /**
  * Small vector icons for the panel lines, drawn in the Motif manner with a dark outline.
  */
-final class FileIcons {
+public final class FileIcons {
     static final int SIZE = 16;
 
     private static final Icon FOLDER = new Painted((g, link) -> folder(g), false);
@@ -31,7 +31,7 @@ final class FileIcons {
     private FileIcons() {
     }
 
-    static Icon of(FileEntry entry) {
+    public static Icon of(FileEntry entry) {
         return switch (entry.kind()) {
             case PARENT -> PARENT;
             case DIRECTORY -> entry.symlink() ? FOLDER_LINK : FOLDER;
@@ -45,7 +45,7 @@ final class FileIcons {
         return FOLDER;
     }
 
-    static Icon of(Place.Kind kind) {
+    public static Icon of(Place.Kind kind) {
         return switch (kind) {
             case HOME -> HOME;
             case TRASH -> TRASH;

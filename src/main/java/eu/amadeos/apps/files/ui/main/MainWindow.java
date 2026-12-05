@@ -467,6 +467,11 @@ public final class MainWindow extends JFrame implements MainView {
     }
 
     @Override
+    public void showPlaceMenu(Place place) {
+        panels.get(active).showPlaceMenu(place);
+    }
+
+    @Override
     public void showFolders(Path dir, List<Path> folders) {
         tree.showFolders(dir, folders);
     }

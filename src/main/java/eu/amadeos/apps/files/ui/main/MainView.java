@@ -40,6 +40,9 @@ public interface MainView {
     /** The places bar above each panel in the two-panel view: home, drives, network drives. */
     void setPlacesBar(List<Place> places);
 
+    /** Opens the menu of a place below its button in the places bar of the active panel (a server: its shares). */
+    void showPlaceMenu(Place place);
+
     /** The top level of the folder tree. */
     void setPlaces(List<Place> places);
 
