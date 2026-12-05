@@ -736,6 +736,15 @@ class MainPresenterTest {
     }
 
     @Test
+    void propertiesShowTheLineUnderTheCursorOrTheFolderShown() {
+        presenter.start(List.of());
+        presenter.properties();
+        assertEquals(List.of(List.of(home)), view.propertiesShown);
+        presenter.propertiesOf(other);
+        assertEquals(List.of(other), view.propertiesShown.getLast());
+    }
+
+    @Test
     void aKeptServerIsInThePlacesBarAndItsButtonListsItsShares() {
         NetworkAddress saved = NAS.withLogin("", "ralf");
         when(networkRepository.load()).thenReturn(new NetworkRepository.Data(
@@ -918,6 +927,7 @@ class MainPresenterTest {
         List<Place> places = List.of();
         List<Place> placesBar = List.of();
         final List<Place> placeMenus = new ArrayList<>();
+        final List<List<Path>> propertiesShown = new ArrayList<>();
         ClipboardFiles clipboard;
         String clipboardText;
         ViewMode viewMode;
@@ -1017,6 +1027,12 @@ class MainPresenterTest {
                     progressClosed = true;
                 }
             };
+        }
+
+        @Override
+        public boolean showProperties(List<FileEntry> entries) {
+            propertiesShown.add(entries.stream().map(FileEntry::path).toList());
+            return false;
         }
 
         @Override

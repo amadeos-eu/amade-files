@@ -77,6 +77,8 @@ final class ContextMenus {
         menu.addSeparator();
         if (folder) menu.add(item("Open Terminal Here", null, () -> presenter.openTerminal(entry.path())));
         menu.add(item("Copy Path", key(KeyEvent.VK_C, InputEvent.CTRL_DOWN_MASK | InputEvent.SHIFT_DOWN_MASK), presenter::copyPaths));
+        menu.addSeparator();
+        menu.add(item("Properties…", key(KeyEvent.VK_ENTER, InputEvent.ALT_DOWN_MASK), presenter::properties));
         return menu;
     }
 
@@ -103,6 +105,7 @@ final class ContextMenus {
         if (dir != null) {
             menu.addSeparator();
             menu.add(item("Copy Path", null, () -> presenter.copyPath(dir)));
+            if (!inTrash) menu.add(item("Properties…", key(KeyEvent.VK_ENTER, InputEvent.ALT_DOWN_MASK), () -> presenter.propertiesOf(dir)));
         }
         return menu;
     }
@@ -167,6 +170,8 @@ final class ContextMenus {
             addSaved(menu, place);
         }
         // --8<-- [end:share-menu]
+        menu.addSeparator();
+        menu.add(item("Properties…", null, () -> presenter.propertiesOf(dir)));
         return menu;
     }
 

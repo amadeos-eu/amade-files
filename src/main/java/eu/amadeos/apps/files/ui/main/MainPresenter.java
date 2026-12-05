@@ -1110,6 +1110,31 @@ public final class MainPresenter {
         if (!twoPanels && active != Side.LEFT) panelActivated(Side.LEFT);
     }
 
+    // --8<-- [start:properties]
+    /** Alt+Enter: the marked lines or the one under the cursor; the folder shown when nothing is chosen. */
+    public void properties() {
+        List<FileEntry> items = targets(active);
+        PanelState panel = panels.get(active);
+        if (items.isEmpty() && panel.dir != null) items = List.of(fileSystem.describe(panel.dir));
+        showProperties(items);
+    }
+
+    /** Properties of a folder: the free space of a panel, or a folder in the tree. */
+    public void propertiesOf(Path dir) {
+        if (dir != null && dir.isAbsolute()) showProperties(List.of(fileSystem.describe(dir)));
+    }
+
+    private void showProperties(List<FileEntry> items) {
+        if (items.isEmpty()) {
+            view.setStatus("Nothing selected.");
+            return;
+        }
+        if (view.showProperties(items)) {
+            for (Side side : Side.values()) reload(side);
+        }
+    }
+    // --8<-- [end:properties]
+
     public void copyPaths() {
         List<FileEntry> items = targets(active);
         if (items.isEmpty()) return;

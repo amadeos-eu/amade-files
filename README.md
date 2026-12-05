@@ -57,7 +57,7 @@ The tree view is the default.
   keys of the two-panel view (Insert, F2 to F8, …) work here too.
 - **Context menus** (right mouse button) on files, on the free space and on folders in the tree:
   Open, Open in Two Panels, View, Edit, Extract Here, Extract To…, Cut, Copy, Paste, Rename, Compress…,
-  Move to Trash, Delete Permanently, New Folder, Copy Path; in the trash Restore and Empty Trash; on
+  Move to Trash, Delete Permanently, New Folder, Copy Path, Properties…; in the trash Restore and Empty Trash; on
   drives Mount, Unmount and Safely Remove (Eject for discs). While the tree has the keyboard focus,
   F2, Delete, Ctrl+X/C/V and the menus work on the folder chosen in it. Home, Trash, File System and
   media cannot be moved, renamed or deleted.
@@ -93,7 +93,9 @@ The tree view is the default.
 - **Places bar** above each panel: Home, Trash, File System, every USB stick, disk and disc (italic
   while not mounted), the network drives that are connected or saved, and *Connect…*. A click shows
   the place in that panel, mounting or connecting it first; the right mouse button offers Mount and
-  Open, Unmount, Safely Remove and Format, or the network drive's Disconnect and Log In As. The place
+  Open, Unmount, Safely Remove and Format, or the network drive's Disconnect and Log In As. A server
+  that Files keeps (logged in to, or added with Connect to Server) has a button of its own: a click
+  reads its shares and lists them in a menu, a share chosen there connects and opens. The place
   the panel is in is pressed. The bar follows plugged-in drives every few seconds, like the tree.
 - **Back, Forward, Up, Home** buttons in front of the path, in both views.
 - **Iconic path** as in the CDE File Manager (dtfile): one button per folder; long paths collapse
@@ -129,6 +131,7 @@ The tree view is the default.
 | Ctrl+U / Ctrl+= | Swap panels / same folder in the other panel |
 | Ctrl+A, Ctrl+Shift+A, Ctrl+I | Select all, deselect all, invert selection |
 | Ctrl+Shift+C | Copy paths to the clipboard |
+| Alt+Enter | Properties: type, location, size (folders counted in the background, Stop), dates, owner, permissions (the owner can change them); several files: their number and total size |
 | Ctrl+R | Refresh |
 | F10, Ctrl+Q | Quit |
 

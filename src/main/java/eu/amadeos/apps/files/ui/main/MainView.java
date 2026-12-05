@@ -86,6 +86,13 @@ public interface MainView {
     /** Shows a progress dialog; {@code cancel} runs when the user presses Cancel. */
     ProgressView showProgress(String title, Runnable cancel);
 
+    /**
+     * Properties of the entries (one, or several with their total); waits until the dialog is closed.
+     *
+     * @return whether the permissions were changed
+     */
+    boolean showProperties(List<FileEntry> entries);
+
     void copyToClipboard(String text);
 
     /** Files for Paste here and in other file managers; an empty list clears them. */

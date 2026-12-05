@@ -45,6 +45,7 @@ final class MainMenuBar extends JMenuBar {
         file.add(item("Empty Trash…", null, presenter::emptyTrash));
         file.addSeparator();
         file.add(item("Copy Path", key(KeyEvent.VK_C, ctrl | shift), presenter::copyPaths));
+        file.add(item("Properties…", key(KeyEvent.VK_ENTER, alt), presenter::properties));
         file.addSeparator();
         file.add(item("Close", key(KeyEvent.VK_Q, ctrl), presenter::exit));
         add(file);

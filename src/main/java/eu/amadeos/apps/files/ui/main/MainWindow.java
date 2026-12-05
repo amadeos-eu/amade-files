@@ -12,10 +12,12 @@ import eu.amadeos.apps.files.domain.SortKey;
 import eu.amadeos.apps.files.domain.SortOrder;
 import eu.amadeos.apps.files.domain.ViewMode;
 import eu.amadeos.apps.files.ui.dialogs.ConflictDialog;
+import eu.amadeos.apps.files.ui.dialogs.PropertiesDialog;
 import eu.amadeos.apps.files.ui.dialogs.ConnectDialog;
 import eu.amadeos.apps.files.ui.dialogs.LoginDialog;
 import eu.amadeos.apps.files.ui.dialogs.ProgressDialog;
 import eu.amadeos.apps.files.ui.panel.FileDropListener;
+import eu.amadeos.apps.files.ui.panel.FileIcons;
 import eu.amadeos.apps.files.ui.panel.FilePanel;
 import eu.amadeos.apps.files.ui.panel.FileTransfer;
 import eu.amadeos.apps.files.ui.panel.FolderTree;
@@ -464,6 +466,12 @@ public final class MainWindow extends JFrame implements MainView {
     @Override
     public void setPlacesBar(List<Place> places) {
         for (FilePanel panel : panels.values()) panel.setPlaces(places);
+    }
+
+    @Override
+    public boolean showProperties(List<FileEntry> entries) {
+        Icon icon = entries.size() == 1 ? FileIcons.of(entries.getFirst()) : null;
+        return PropertiesDialog.show(this, entries.stream().map(FileEntry::path).toList(), icon);
     }
 
     @Override
