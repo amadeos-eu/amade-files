@@ -5,12 +5,14 @@ import eu.amadeos.apps.files.domain.FileEntry;
 import eu.amadeos.apps.files.domain.Place;
 import eu.amadeos.apps.files.domain.Side;
 import eu.amadeos.apps.files.service.ArchiveService;
+import eu.amadeos.apps.files.ui.panel.FileIcons;
 
 import javax.swing.*;
 import java.awt.*;
 import java.awt.event.InputEvent;
 import java.awt.event.KeyEvent;
 import java.nio.file.Path;
+import java.util.List;
 
 /**
  * The context menus of the lines, of the free space of a panel and of the folders in the tree. The
@@ -75,6 +77,8 @@ final class ContextMenus {
         menu.addSeparator();
         if (folder) menu.add(item("Open Terminal Here", null, () -> presenter.openTerminal(entry.path())));
         menu.add(item("Copy Path", key(KeyEvent.VK_C, InputEvent.CTRL_DOWN_MASK | InputEvent.SHIFT_DOWN_MASK), presenter::copyPaths));
+        menu.addSeparator();
+        menu.add(item("Properties…", key(KeyEvent.VK_ENTER, InputEvent.ALT_DOWN_MASK), presenter::properties));
         return menu;
     }
 
@@ -101,6 +105,7 @@ final class ContextMenus {
         if (dir != null) {
             menu.addSeparator();
             menu.add(item("Copy Path", null, () -> presenter.copyPath(dir)));
+            if (!inTrash) menu.add(item("Properties…", key(KeyEvent.VK_ENTER, InputEvent.ALT_DOWN_MASK), () -> presenter.propertiesOf(dir)));
         }
         return menu;
     }
@@ -165,13 +170,15 @@ final class ContextMenus {
             addSaved(menu, place);
         }
         // --8<-- [end:share-menu]
+        menu.addSeparator();
+        menu.add(item("Properties…", null, () -> presenter.propertiesOf(dir)));
         return menu;
     }
 
     // --8<-- [start:place-menu]
     /**
      * A place in the places bar of the two-panel view: for drives Mount and Open, Unmount, Safely Remove and
-     * Format, for network drives the share menu; null for Home, File System and Trash.
+     * Format, for network drives the share menu, for a server its shares; null for Home, File System and Trash.
      */
     JPopupMenu place(Place place) {
         JPopupMenu menu = new JPopupMenu();
@@ -186,6 +193,7 @@ final class ContextMenus {
             menu.add(item(ejectText(place), null, () -> presenter.eject(place)));
             return menu;
         }
+        if (place.kind() == Place.Kind.SERVER) return serverShares(place);
         if (place.kind() == Place.Kind.CONNECT || place.needsConnect()) return networkMenu(place.path(), place);
         if (place.kind() == Place.Kind.SHARE) {
             menu.add(item("Open", null, () -> presenter.placeChosen(place)));
@@ -198,6 +206,31 @@ final class ContextMenus {
         return null;
     }
     // --8<-- [end:place-menu]
+
+    /**
+     * A server in the places bar: its shares (connected ones open, the others connect and open), then the server's
+     * own commands.
+     */
+    private JPopupMenu serverShares(Place server) {
+        JPopupMenu menu = networkMenu(server.path(), server);
+        int at = 0;
+        List<Place> shares = presenter.sharesOf(server);
+        for (Place share : shares) {
+            JMenuItem open = item(share.name(), null, () -> presenter.placeChosen(share));
+            open.setIcon(FileIcons.of(share.kind()));
+            if (share.needsConnect()) open.setFont(open.getFont().deriveFont(Font.ITALIC));
+            open.setToolTipText(share.needsConnect() ? "Connect and open" : "Open");
+            menu.insert(open, at++);
+        }
+        if (shares.isEmpty()) {
+            JMenuItem none = new JMenuItem(presenter.sharesRead(server) ? "No shares" : "Shares not read yet");
+            none.setEnabled(false);
+            menu.insert(none, at++);
+        }
+        menu.insert(item("Read Shares Again", null, () -> presenter.readShares(server)), at++);
+        menu.insert(new JPopupMenu.Separator(), at);
+        return menu;
+    }
 
     /**
      * Network, a server, a share that is not connected and Connect to Server; null for a connected share, which

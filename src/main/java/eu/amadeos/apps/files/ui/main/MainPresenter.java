@@ -1110,6 +1110,31 @@ public final class MainPresenter {
         if (!twoPanels && active != Side.LEFT) panelActivated(Side.LEFT);
     }
 
+    // --8<-- [start:properties]
+    /** Alt+Enter: the marked lines or the one under the cursor; the folder shown when nothing is chosen. */
+    public void properties() {
+        List<FileEntry> items = targets(active);
+        PanelState panel = panels.get(active);
+        if (items.isEmpty() && panel.dir != null) items = List.of(fileSystem.describe(panel.dir));
+        showProperties(items);
+    }
+
+    /** Properties of a folder: the free space of a panel, or a folder in the tree. */
+    public void propertiesOf(Path dir) {
+        if (dir != null && dir.isAbsolute()) showProperties(List.of(fileSystem.describe(dir)));
+    }
+
+    private void showProperties(List<FileEntry> items) {
+        if (items.isEmpty()) {
+            view.setStatus("Nothing selected.");
+            return;
+        }
+        if (view.showProperties(items)) {
+            for (Side side : Side.values()) reload(side);
+        }
+    }
+    // --8<-- [end:properties]
+
     public void copyPaths() {
         List<FileEntry> items = targets(active);
         if (items.isEmpty()) return;
@@ -1330,15 +1355,40 @@ public final class MainPresenter {
         List<Place> bar = new ArrayList<>();
         for (Place place : places) if (place.kind() != Place.Kind.NETWORK) bar.add(place);
         Set<Path> seen = new HashSet<>();
-        List<Place> network = new ArrayList<>(networkTree.top());
-        for (List<Place> shares : networkTree.children().values()) network.addAll(shares);
-        for (Place place : network) {
-            if (place.kind() != Place.Kind.SHARE || !seen.add(place.path())) continue;
-            boolean saved = place.address() != null && networkData.find(place.address().shareAddress()) != null;
-            if (!place.isVirtual() || saved) bar.add(place);
+        for (Place top : networkTree.top()) {
+            if (top.kind() == Place.Kind.SERVER) {
+                // A server the user keeps (logged in to, or added with Connect to Server) gets a button of its own,
+                // which lists its shares; the shares that are connected or kept follow it.
+                if (isSaved(top)) bar.add(top);
+                for (Place share : sharesOf(top)) addShare(bar, seen, share);
+            } else {
+                addShare(bar, seen, top);
+            }
         }
         bar.add(new Place("Connect…", Place.CONNECT_PATH, Place.Kind.CONNECT));
         return bar;
+    }
+
+    /** A network drive is in the places bar while it is connected or kept. */
+    private void addShare(List<Place> bar, Set<Path> seen, Place place) {
+        if (place.kind() != Place.Kind.SHARE || !seen.add(place.path())) return;
+        boolean saved = place.address() != null && networkData.find(place.address().shareAddress()) != null;
+        if (!place.isVirtual() || saved) bar.add(place);
+    }
+
+    /** The shares of a server, as far as they were read; empty before. */
+    List<Place> sharesOf(Place server) {
+        return networkTree.children().getOrDefault(server.path(), List.of());
+    }
+
+    /** Read Shares Again in the menu of a server in the places bar; the menu opens again with them. */
+    public void readShares(Place server) {
+        listShares(server, null, () -> view.showPlaceMenu(server));
+    }
+
+    /** Whether the shares of this server were read since Files started. */
+    boolean sharesRead(Place server) {
+        return server.address() != null && shareLists.containsKey(server.address().server().key());
     }
     // --8<-- [end:places-bar]
 
@@ -1356,6 +1406,10 @@ public final class MainPresenter {
             mount(place, true);
         } else if (place.kind() == Place.Kind.CONNECT) {
             connectToServer(null);
+        } else if (place.kind() == Place.Kind.SERVER) {
+            // The button shows the shares in its menu; they are read first if Files has not seen them yet.
+            if (sharesRead(place)) view.showPlaceMenu(place);
+            else listShares(place, null, () -> view.showPlaceMenu(place));
         } else if (place.needsConnect()) {
             connect(place, true);
         } else if (!place.isVirtual()) {
@@ -1590,6 +1644,11 @@ public final class MainPresenter {
      * @param login null for the saved login or guest
      */
     private void listShares(Place server, LoginChoice login) {
+        listShares(server, login, null);
+    }
+
+    /** @param then runs on the EDT once the shares were read, or null */
+    private void listShares(Place server, LoginChoice login, Runnable then) {
         NetworkAddress address = server.address();
         String key = address.server().key();
         if (!connecting.add(key)) return;
@@ -1605,12 +1664,13 @@ public final class MainPresenter {
             showNetwork(networkTree.mounts(), true);
             view.setStatus(shares.isEmpty() ? server.name() + " shows no shares." : Formats.count(shares.size(), "share")
                     + " on " + server.name() + ".");
+            if (then != null) then.run();
         }, error -> {
             connecting.remove(key);
             if (error instanceof NetworkLoginException login1) {
                 LoginChoice choice = askLogin(address.server(), server.name(), login1, null);
                 if (choice != null) {
-                    listShares(server, choice);
+                    listShares(server, choice, then);
                     return;
                 }
             } else {

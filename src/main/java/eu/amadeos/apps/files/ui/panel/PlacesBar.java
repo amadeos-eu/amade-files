@@ -14,8 +14,8 @@ import java.util.List;
  * The row of places above a panel in the two-panel view: Home, the file system, the trash, every USB stick,
  * disk and disc that is plugged in, and the network drives, one flat button each. A click shows the place in
  * this panel (mounting or connecting it first); the right mouse button opens its menu. Drives that are not
- * mounted and shares that are not connected are in italics, as in the folder tree. The button of the place
- * the panel is in is shown pressed.
+ * mounted and shares that are not connected are in italics, as in the folder tree. A server the user keeps
+ * has a button whose menu lists its shares. The button of the place the panel is in is shown pressed.
  */
 public final class PlacesBar extends JPanel {
 
@@ -72,6 +72,14 @@ public final class PlacesBar extends JPanel {
         repaint();
     }
 
+    /** Opens the menu of the place below its button, as the right mouse button does. */
+    public void showMenu(Place place) {
+        int i = places.indexOf(place);
+        if (i < 0 || listener == null || !isShowing()) return;
+        JToggleButton button = buttons.get(i);
+        listener.popup(place, button, 0, button.getHeight());
+    }
+
     /** The folder the panel shows: the place that holds it is pressed. */
     public void setDir(Path dir) {
         this.dir = dir;
@@ -101,6 +109,7 @@ public final class PlacesBar extends JPanel {
                     : what + model + " at " + place.path();
         }
         return switch (place.kind()) {
+            case SERVER -> "Network server: click for its shares";
             case SHARE -> place.needsConnect() ? "Network drive, not connected: click to connect" : "Network drive";
             case CONNECT -> "Connect to a server or network drive (Ctrl+K)";
             default -> place.path().toString();

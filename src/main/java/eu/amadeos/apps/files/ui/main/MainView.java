@@ -40,6 +40,9 @@ public interface MainView {
     /** The places bar above each panel in the two-panel view: home, drives, network drives. */
     void setPlacesBar(List<Place> places);
 
+    /** Opens the menu of a place below its button in the places bar of the active panel (a server: its shares). */
+    void showPlaceMenu(Place place);
+
     /** The top level of the folder tree. */
     void setPlaces(List<Place> places);
 
@@ -82,6 +85,13 @@ public interface MainView {
 
     /** Shows a progress dialog; {@code cancel} runs when the user presses Cancel. */
     ProgressView showProgress(String title, Runnable cancel);
+
+    /**
+     * Properties of the entries (one, or several with their total); waits until the dialog is closed.
+     *
+     * @return whether the permissions were changed
+     */
+    boolean showProperties(List<FileEntry> entries);
 
     void copyToClipboard(String text);
 
